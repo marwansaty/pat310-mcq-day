@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAT-310 one-day MCQ revision</title>
+<meta name="claude:search" content="An interactive one-day MCQ revision platform for a third-year pathology and pharmacology exam. You answer one question at a time, get instant feedback with explanations, and the site brings back important and missed questions through spaced recall checkpoints, a mistakes list, bookmarks and a final rapid round. Dark navy and teal question-bank style, like a medical exam trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1630;--p1:#102244;--p2:#152b52;--ln:#23406f;--ink:#e9f0fb;--mu:#a3b4d1;--tl:#2dd4bf;--tl2:#0f766e;--cr:#fb7185;--hi:#5eead4;--no:#94a3b8;--ok:#34d399;--okb:rgba(52,211,153,.14);--bad:#f87171;--badb:rgba(248,113,113,.14);--wa:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+a{color:var(--tl)}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.mu{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#071126;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.hb{display:flex;align-items:center;gap:14px;padding:10px 16px;max-width:1100px;margin:0 auto}
+.logo{font-weight:700;font-size:15px;white-space:nowrap}
+.logo b{color:var(--tl)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--mu);font-size:14px;font-weight:500;padding:9px 11px;border-radius:8px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.on{background:var(--p2);color:var(--ink)}
+nav a .ct{font-size:12px;background:var(--ln);border-radius:20px;padding:0 7px}
+#sync{font-size:12px;color:var(--mu);white-space:nowrap}
+@media(max-width:700px){#sync{display:none}.logo{display:none}}
+</style>
+<header><div class="hb"><div class="logo">PAT-310 <b>MCQ day</b></div><nav id="nav"></nav><span id="sync">Saved on this device</span></div></header>
+<style>
+main{padding:22px 0 60px}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--p2);border:1px solid var(--ln);font-weight:600;font-size:15px}
+.btn.pri{background:var(--tl);color:#04211d;border-color:var(--tl)}
+.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.pC{color:#ffe4e8;background:rgba(251,113,133,.18);border-color:rgba(251,113,133,.5)}
+.pH{color:#ccfbf1;background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.45)}
+.pN{color:#cbd5e1}
+.bar{height:8px;background:#0b1a36;border-radius:8px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.g{display:grid;gap:14px}
+.loading{padding:60px 0;text-align:center;color:var(--mu)}
+</style>
+<main><div class="wrap" id="app"><div class="loading" id="ld">Loading 2,424 questions…</div></div></main>
+
+<style>
+/* dashboard */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.01em}
+.hero p{margin:10px 0 18px;color:var(--mu);max-width:60ch}
+.ring{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--p2);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mu)}
+.jr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.jr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.jr{grid-template-columns:minmax(0,1fr)}}
+.sec{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.sec .n{font-size:12px;font-weight:600;color:var(--tl)}
+.sec h3{font-size:17px}
+.sec .meta{font-size:13px;color:var(--mu)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool{text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);text-decoration:none;color:inherit;min-height:84px}
+.tool b{font-size:22px}
+.tool span{font-size:13px;color:var(--mu)}
+.plan{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plan li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.plan li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--p2);color:var(--tl);font-weight:700;font-size:13px;display:grid;place-items:center}
+.h2{font-size:20px;margin:28px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+textarea{width:100%;min-height:110px;background:#07122a;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:13px}
+</style>
+
+<style>
+/* quiz */
+.qwrap{max-width:860px;margin:0 auto}
+.qtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.qtop h2{font-size:16px;font-weight:600}
+.banner{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35)}
+.banner.cp{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)}
+.src{font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.qt{font-size:19px;font-weight:500;line-height:1.5;margin:4px 0 16px}
+.opts{display:grid;gap:9px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:11px;background:var(--p2);border:1.5px solid var(--ln);min-height:50px;font-size:16px}
+.opt .L{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0b1a36;font-weight:700;font-size:14px;text-transform:uppercase}
+.opt.sel{border-color:var(--tl);background:rgba(45,212,191,.1)}
+.opt.sel .L{background:var(--tl);color:#04211d}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.ok .L{background:var(--ok);color:#052e1c}
+.opt.bad{border-color:var(--bad);background:var(--badb)}
+.opt.bad .L{background:var(--bad);color:#3b0a0a}
+.opt .tag{font-size:13px;font-weight:700}
+.opt.ok .tag{color:var(--ok)}.opt.bad .tag{color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;font-weight:600}
+.fb.ok{background:var(--okb);color:#a7f3d0;border:1px solid rgba(52,211,153,.4)}
+.fb.bad{background:var(--badb);color:#fecaca;border:1px solid rgba(248,113,113,.4)}
+.ex{margin-top:12px;background:#0d1d3b;border-radius:12px;padding:12px 14px;font-size:15px}
+.ex h4{margin:0 0 4px;font-size:12px;color:var(--tl);font-weight:600}
+.ex+.ex{margin-top:8px}
+.flag{border-left:3px solid var(--wa);background:rgba(251,191,36,.08)}
+.flag h4{color:var(--wa)}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.jump{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mu)}
+.jump input{width:76px;min-height:40px;font-size:16px;background:#07122a;border:1px solid var(--ln);border-radius:8px;padding:0 8px}
+.star{font-size:20px;min-width:44px;min-height:44px;border-radius:10px;color:var(--mu)}
+.star.on{color:var(--wa)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;border:1px solid var(--ln);color:var(--mu);min-height:34px}
+.filters button.on{background:var(--p2);color:var(--ink);border-color:var(--tl)}
+.kbd{font-size:12px;color:var(--mu);margin-top:14px}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfb .opt{grid-template-columns:minmax(0,1fr);justify-items:center;font-weight:700}
+/* lists */
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln);align-items:center;text-align:left;width:100%}
+.li:hover{background:var(--p2)}
+.li .q{font-size:15px}
+.li .a{font-size:14px;color:#a7f3d0;margin-top:3px}
+.li .s{font-size:12px;color:var(--mu);margin-top:3px}
+.lst{background:var(--p1);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.search{width:100%;min-height:44px;background:#07122a;border:1px solid var(--ln);border-radius:10px;padding:0 12px;font-size:16px;margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.end{text-align:center;padding:34px 18px}
+.end h2{font-size:28px;margin-bottom:8px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='pat310_mcqday_v1';
+const SECS=[
+ {k:'T',h:'tarek',nav:'1 · Dr. Tarek',n:'Section 1',name:'Dr. Tarek',full:'Dr. Tarek — most important pathology questions',note:'Original order, as in his file (261 numbered + 46 extras he took from Dr. Hala’s book).'},
+ {k:'H',h:'hala',nav:'2 · Dr. Hala',n:'Section 2',name:'Dr. Hala',full:'Dr. Hala — head of pathology department, question bank',note:'Original order, 129 MCQs with her one-line explanations.'},
+ {k:'P',h:'patho',nav:'3 · Patho',n:'Section 3 · Patho',name:'Patho · previous file',full:'Pathology from your previous file — ranked by importance',note:'Past exams and repeated questions first. Not grouped by chapter.'},
+ {k:'F',h:'pharma',nav:'3 · Pharma',n:'Section 3 · Pharma',name:'Pharma · previous file',full:'Pharmacology from your previous file — ranked by importance',note:'Past exams and matching first, then Dr. Mousa’s bank by priority.'}];
+const SK=Object.fromEntries(SECS.map(s=>[s.k,s]));
+const PR={C:'Critical',H:'High',N:'Normal'};
+// schedules in "steps" (answers given)
+const TRACK={C:[25,80,200],H:[60]};
+const WT=[6,15,40];
+let Q={},L={},TF={},TFL=[],S,R=null,V={sel:null,done:false},F='all';
+
+const blank=()=>({v:1,a:{},last:{},sch:{},seen:{},bm:{},pos:{T:0,H:0,P:0,F:0},step:0,since:0,tf:{},ks:{},set:{cp:10},upd:{}});
+function load(){try{const t=localStorage.getItem(KEY);S=t?Object.assign(blank(),JSON.parse(t)):blank()}catch(e){S=blank()}}
+function save(parts){const now=Date.now();(parts||['misc']).forEach(p=>{S.upd[p]=now;dirty.add(p)});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedSync()}
+
+// ---------- optional cross-device sync ----------
+let db=null,uid=null,dirty=new Set(),syncT=null,writing=false;
+const setSync=t=>{const e=$('#sync');if(e)e.textContent=t};
+function part(p){if(p==='misc'){const{a,...rest}=S;return rest}const o={};for(const id in S.a)if(Q[id]&&Q[id].s===p.slice(2))o[id]=S.a[id];return{a:o}}
+function schedSync(){if(!db)return;clearTimeout(syncT);syncT=setTimeout(pushSync,3000)}
+async function pushSync(){if(!db||writing||!dirty.size)return;writing=true;const ps=[...dirty];dirty.clear();
+ try{for(const p of ps){await db.doc('data/users/'+uid+'/'+p).set({upd:S.upd[p]||Date.now(),json:JSON.stringify(part(p))})}setSync('Synced to your account')}
+ catch(e){ps.forEach(p=>dirty.add(p));setSync('Saved on this device')}writing=false;if(dirty.size)schedSync()}
+async function initSync(){try{if(!window.claude?.use)return;const u=await window.claude.use('user');const d=await window.claude.use('db');if(!u||!d)return;uid=await u.id();if(!uid)return;db=d;
+ let changed=false;
+ for(const p of ['a_T','a_H','a_P','a_F','misc']){const sn=await db.doc('data/users/'+uid+'/'+p).get();
+  if(sn.exists){const r=sn.data();if((r.upd||0)>(S.upd[p]||0)){const v=JSON.parse(r.json);if(p==='misc'){const keep=S.a;S=Object.assign(blank(),v,{a:keep});}else Object.assign(S.a,v.a);S.upd[p]=r.upd;changed=true}else if((S.upd[p]||0)>(r.upd||0))dirty.add(p)}
+  else if(S.upd[p])dirty.add(p)}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ setSync('Synced to your account');if(dirty.size)schedSync();if(changed)route()}catch(e){setSync('Saved on this device')}}
+
+// ---------- helpers ----------
+const ans=id=>S.a[id];
+const secIds=k=>L[k];
+function secStats(k){const ids=L[k];let d=0,c=0,cr=0,crd=0;for(const id of ids){const a=S.a[id];if(a){d++;c+=a[1]}if(Q[id].p==='C'){cr++;if(a)crd++}}return{n:ids.length,d,c,w:d-c,cr,crd}}
+function totals(){let n=0,d=0,c=0,cr=0,crd=0;for(const s of SECS){const t=secStats(s.k);n+=t.n;d+=t.d;c+=t.c;cr+=t.cr;crd+=t.crd}return{n,d,c,w:d-c,cr,crd}}
+const mistakes=()=>Object.keys(S.last).filter(id=>S.last[id]===0&&Q[id]);
+const dueList=()=>Object.keys(S.sch).filter(id=>Q[id]&&S.sch[id].d<=S.step&&S.step-(S.seen[id]||-99)>=6);
+function pct(a,b){return b?Math.round(100*a/b):0}
+
+function record(id,ok){
+ const it=Q[id],first=!S.a[id];
+ if(first){S.a[id]=[V.sel,ok?1:0,Date.now()];if(R&&R.mode==='main')S.since++}
+ S.step++;S.seen[id]=S.step;S.last[id]=ok?1:0;
+ const s=S.sch[id],tr=TRACK[it.p]&&(it.p==='C'||it.pe||it.rep>1||it.g>1)?TRACK[it.p]:[];
+ if(!ok)S.sch[id]={d:S.step+WT[0],k:0,w:1};
+ else if(!s){if(tr.length)S.sch[id]={d:S.step+tr[0],k:0,w:0}}
+ else if(s.w){const k=s.k+1;if(k<WT.length)S.sch[id]={d:S.step+WT[k],k,w:1};else if(tr.length>1)S.sch[id]={d:S.step+tr[1],k:1,w:0};else delete S.sch[id]}
+ else{const k=s.k+1;if(k<tr.length)S.sch[id]={d:S.step+tr[k],k,w:0};else delete S.sch[id]}
+ save(['misc','a_'+it.s]);
+}
+
+// pick items to bring back
+function pickBack(n,exclude){
+ const ex=new Set(exclude||[]);
+ let c=dueList().filter(id=>!ex.has(id));
+ const rank=id=>(S.last[id]===0?0:1)*10+({C:0,H:1,N:2}[Q[id].p]);
+ c.sort((x,y)=>rank(x)-rank(y)||S.sch[x].d-S.sch[y].d);
+ const out=[];
+ for(const id of c){if(out.length>=n)break;
+  const s=S.sch[id];let use=id,swap=false;
+  if(s&&!s.w&&s.k===0&&Q[id].rl&&S.last[id]===1){const alt=Q[id].rl.find(r=>Q[r]&&!S.a[r]&&!ex.has(r)&&!out.some(o=>o.id===r));if(alt){use=alt;swap=true;const tr=TRACK[Q[id].p]||[];if(tr.length>1)S.sch[id]={d:S.step+tr[1],k:1,w:0};else delete S.sch[id]}}
+  out.push({id:use,orig:id,swap});ex.add(use)}
+ return out}
+function pickTF(n){const un=TFL.filter(id=>!(id in S.tf)),wr=TFL.filter(id=>S.tf[id]===0);const pool=[...wr,...un,...TFL];const o=[];for(const id of pool){if(o.length>=n)break;if(!o.includes(id))o.push(id)}return o}
+
+// ---------- routing ----------
+const ROUTES=['dashboard',...SECS.map(s=>s.h),'mistakes','bookmarks','unanswered','rapid','critical'];
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
+function navHTML(cur){
+ const m=mistakes().length,b=Object.keys(S.bm).length;
+ const items=[['dashboard','Dashboard'],...SECS.map(s=>[s.h,s.nav]),['mistakes','Mistakes',m],['rapid','Rapid round'],['critical','Critical review'],['bookmarks','Bookmarks',b],['unanswered','Unanswered']];
+ $('#nav').innerHTML=items.map(([h,t,c])=>`<a href="#${h}" class="${cur===h?'on':''}">${esc(t)}${c?`<span class="ct">${c}</span>`:''}</a>`).join('')}
+function route(){
+ const h=location.hash.slice(1)||'dashboard';const cur=ROUTES.includes(h)?h:'dashboard';
+ navHTML(R&&R.mode!=='main'&&R.hash?R.hash:cur);
+ if(R&&R.hash===cur&&R.mode!=='main'){renderQuiz();return}
+ const sec=SECS.find(s=>s.h===cur);
+ if(sec){openSection(sec.k);return}
+ R=null;
+ ({dashboard:dash,mistakes:()=>listView('mistakes'),bookmarks:()=>listView('bookmarks'),unanswered:()=>listView('unanswered'),critical:()=>listView('critical'),rapid:rapidView})[cur]();
+ scrollTo(0,0)}
+addEventListener('hashchange',()=>{if(R&&R.mode!=='main'&&location.hash.slice(1)!==R.hash)R=null;route()});
+
+// ---------- dashboard ----------
+function dash(){
+ const t=totals(),m=mistakes().length,du=dueList().length,b=Object.keys(S.bm).length;
+ const lastSec=S.lastSec||'T';const ls=SK[lastSec];
+ const secCards=SECS.map(s=>{const st=secStats(s.k);return`<a class="card sec" href="#${s.h}"><span class="n">${esc(s.n)}</span><h3>${esc(s.full)}</h3>
+ <div class="bar"><i style="width:${pct(st.c,st.n)}%;background:var(--ok)"></i><i style="width:${pct(st.w,st.n)}%;background:var(--bad)"></i></div>
+ <span class="meta">${st.d} / ${st.n} done · ${st.d?pct(st.c,st.d)+'% correct':'not started'}</span>
+ <span class="meta"><span class="chip pC">${st.cr} Critical</span> ${st.crd} answered</span></a>`}).join('');
+ $('#app').innerHTML=`
+ <section class="hero">
+  <div class="card"><h1>Full-mark MCQ day</h1>
+  <p>PAT-310 · 120 MCQs (60 pathology + 60 pharmacology). Work through Dr. Tarek, then Dr. Hala, then your previous file by priority. Earlier Critical facts and your mistakes come back to you in short recall checkpoints along the way.</p>
+  <div class="row"><button class="btn pri" id="cont">${t.d?'Continue · '+esc(ls.name):'Start Section 1 · Dr. Tarek'}</button>
+  ${du?`<button class="btn" id="due">Review ${du} due now</button>`:''}</div></div>
+  <div class="ring">
+   <div class="stat"><b>${t.d.toLocaleString()}</b><span>of ${t.n.toLocaleString()} answered (${pct(t.d,t.n)}%)</span></div>
+   <div class="stat"><b>${t.d?pct(t.c,t.d):0}%</b><span>${t.c} correct · ${t.w} wrong</span></div>
+   <div class="stat"><b>${(t.n-t.d).toLocaleString()}</b><span>remaining</span></div>
+   <div class="stat"><b>${t.crd} / ${t.cr}</b><span>Critical questions answered</span></div>
+  </div>
+ </section>
+ <h2 class="h2">Your revision journey</h2>
+ <div class="jr">${secCards}</div>
+ <h2 class="h2">Revision tools</h2>
+ <div class="tools">
+  <a class="tool" href="#mistakes"><b>${m}</b><span>Mistakes to fix</span></a>
+  <button class="tool" id="due2"><b>${du}</b><span>Due for recall now</span></button>
+  <a class="tool" href="#rapid"><b>Rapid</b><span>Final rapid round</span></a>
+  <a class="tool" href="#critical"><b>${t.cr}</b><span>Critical review list</span></a>
+  <a class="tool" href="#bookmarks"><b>${b}</b><span>Bookmarked</span></a>
+  <a class="tool" href="#unanswered"><b>${(t.n-t.d).toLocaleString()}</b><span>Unanswered</span></a>
+ </div>
+ <h2 class="h2">How to run the day</h2>
+ <div class="card"><ol class="plan">
+  <li><div><b>Section 1 · Dr. Tarek (307).</b> <span class="mu">Read every explanation and every ⚑ note; 11 keys in his file are disputed and marked.</span></div></li>
+  <li><div><b>Knowledge check, then Section 2 · Dr. Hala (129).</b> <span class="mu">A short check of Section 1 Critical facts and Dr. Hala’s true/false statements opens the section.</span></div></li>
+  <li><div><b>Section 3 · Pathology, then Pharmacology.</b> <span class="mu">Ranked by importance: past-exam questions and those repeated across sources come first. Go as deep as your time allows; the top Critical and High block is the priority.</span></div></li>
+  <li><div><b>Mistakes.</b> <span class="mu">Retry until the list is empty. A question leaves the list once you answer it correctly.</span></div></li>
+  <li><div><b>Rapid round, then Critical review.</b> <span class="mu">The last pass covers Critical questions, mistakes, High-priority questions and facts repeated across sources.</span></div></li>
+ </ol><p class="mu" style="margin:14px 0 0;font-size:14px">No timers: you set the pace. Recall checkpoints appear every ${S.set.cp||'—'} new answers when earlier questions are due. Keys: 1–5 or A–E to choose, Enter to submit or go next, ← → to move, B to bookmark.</p></div>
+ <h2 class="h2">Settings & progress</h2>
+ <div class="card g">
+  <div class="row"><label for="cpf" class="mu">Recall checkpoint every</label>
+   <select id="cpf" class="btn sm">${[5,10,15,20,0].map(v=>`<option value="${v}" ${S.set.cp===v?'selected':''}>${v?v+' answers':'off'}</option>`).join('')}</select></div>
+  <div class="row"><button class="btn sm" id="exp">Copy progress code</button><button class="btn sm" id="imp">Load progress code</button><button class="btn sm" id="rst">Reset all progress</button><span class="mu" id="msg" style="font-size:14px"></span></div>
+  <div id="io" hidden><textarea id="iot" placeholder="Paste a progress code here"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" id="iogo">Load</button></div></div>
+  <p class="mu" style="margin:0;font-size:13px">Progress is saved in this browser. To continue on another device, copy your progress code here and load it there.</p>
+ </div>`;
+ $('#cont').onclick=()=>go(ls.h);
+ const startDue=()=>{const p=pickBack(30);if(!p.length){$('#msg').textContent='Nothing is due yet.';return}startRun('cp',p.map(x=>x.id),'Recall: due questions','dashboard',p)};
+ if($('#due'))$('#due').onclick=startDue;$('#due2').onclick=startDue;
+ $('#cpf').onchange=e=>{S.set.cp=+e.target.value;save()};
+ $('#exp').onclick=async()=>{const code=JSON.stringify(S);try{await navigator.clipboard.writeText(code);$('#msg').textContent='Progress code copied.'}catch(e){$('#io').hidden=false;$('#iot').value=code;$('#msg').textContent='Copy the code below.'}};
+ $('#imp').onclick=()=>{$('#io').hidden=false;$('#iot').value=''};
+ $('#iogo').onclick=()=>{try{const v=JSON.parse($('#iot').value);if(!v||!v.a)throw 0;S=Object.assign(blank(),v);save(['misc','a_T','a_H','a_P','a_F']);$('#msg').textContent='Progress loaded.';dash()}catch(e){$('#msg').textContent='That code could not be read.'}};
+ let arm=0;$('#rst').onclick=()=>{if(!arm){arm=1;$('#rst').textContent='Tap again to erase everything';return}S=blank();save(['misc','a_T','a_H','a_P','a_F']);dash()};
+}
+
+// ---------- runner ----------
+function startRun(mode,ids,title,hash,meta,extra){R=Object.assign({mode,ids,i:0,title,hash,meta:meta||[]},extra||{});V={sel:null,done:false};if(location.hash.slice(1)!==hash)location.hash=hash;else renderQuiz()}
+function openSection(k){
+ S.lastSec=k;
+ if(!R||R.mode!=='main'||R.sec!==k){F='all';R={mode:'main',sec:k,ids:L[k],i:Math.min(S.pos[k]||0,L[k].length),hash:SK[k].h};V={sel:null,done:false}}
+ // knowledge check before sections 2+ (once)
+ const idx=SECS.findIndex(s=>s.k===k);
+ if(idx>0&&!S.ks[k]){const prev=SECS.slice(0,idx).reduce((n,s)=>n+secStats(s.k).d,0);if(prev>=15){ksIntro(k);return}}
+ renderQuiz()}
+function filtered(k){const ids=L[k];if(F==='unans')return ids.filter(id=>!S.a[id]);if(F==='crit')return ids.filter(id=>Q[id].p==='C');if(F==='wrong')return ids.filter(id=>S.last[id]===0);return ids}
+function ksIntro(k){
+ const idx=SECS.findIndex(s=>s.k===k),prevK=SECS.slice(0,idx).map(s=>s.k);
+ $('#app').innerHTML=`<div class="qwrap"><div class="card end"><h2>Knowledge check before ${esc(SK[k].n)}</h2>
+ <p class="mu">Eight quick items: Critical questions from ${esc(prevK.map(x=>SK[x].name).join(' and '))} that you have already met, plus Dr. Hala’s true/false statements. It takes a few minutes and locks in what you just learned.</p>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="btn pri" id="kgo">Start the check</button><button class="btn" id="kskip">Skip to ${esc(SK[k].name)}</button></div></div></div>`;
+ $('#kgo').onclick=()=>{S.ks[k]=1;save();const ret={...R};
+  let ids=pickBack(5).map(x=>x.id);
+  if(ids.length<5){const pool=prevK.flatMap(x=>L[x]).filter(id=>Q[id].p==='C'&&S.a[id]&&!ids.includes(id)&&S.step-(S.seen[id]||0)>=6);
+   pool.sort((a,b)=>(S.last[a]-S.last[b])||((S.seen[a]||0)-(S.seen[b]||0)));ids=ids.concat(pool.slice(0,5-ids.length))}
+  ids=ids.concat(pickTF(8-ids.length));
+  startRun('check',ids,'Knowledge check',SK[k].h,[],{ret})};
+ $('#kskip').onclick=()=>{S.ks[k]=1;save();renderQuiz()}}
+
+function renderQuiz(){
+ if(!R)return;
+ const n=R.ids.length;
+ if(R.i>=n){endView();return}
+ const id=R.ids[R.i];
+ if(TF[id]){renderTF(id);return}
+ const it=Q[id],a=S.a[id];
+ const shown=V.done||(R.mode==='main'&&a&&!V.retry);
+ const sel=shown&&!V.done?a[0]:V.sel;
+ const ok=sel===it.a;
+ let head='',ban='';
+ if(R.mode==='main'){const s=SK[R.sec],st=secStats(R.sec);
+  head=`<div class="qtop"><h2>${esc(s.n)} · ${esc(s.name)}</h2><span class="mu" style="font-size:14px">${st.d}/${st.n} done · ${st.d?pct(st.c,st.d):0}% correct</span></div><p class="mu" style="margin:0 0 10px;font-size:14px">${esc(s.full)}. ${esc(s.note)}</p>
+  <div class="bar" style="margin-bottom:12px"><i style="width:${pct(st.c,st.n)}%;background:var(--ok)"></i><i style="width:${pct(st.w,st.n)}%;background:var(--bad)"></i></div>
+  <div class="filters">${[['all','All'],['unans','Unanswered'],['crit','Critical only'],['wrong','My mistakes']].map(([f,t])=>`<button data-f="${f}" class="${F===f?'on':''}">${t}</button>`).join('')}</div>`}
+ else{ban=`<div class="banner ${R.mode==='cp'||R.mode==='check'?'cp':''}"><b>${esc(R.title)}</b> · ${R.i+1} of ${n}${R.meta[R.i]?.swap?' · <b>Same concept, different question</b>':''}${R.mode==='cp'?' · bringing back earlier questions that are due':''}</div>`}
+ const opts=it.o.map(([l,t],k)=>{let c='',tag='';if(shown){if(l===it.a){c='ok';tag='✓ Correct'}else if(l===sel){c='bad';tag='✗ Your answer'}}else if(l===V.sel)c='sel';
+  return`<button class="opt ${c}" data-l="${l}" ${shown?'disabled':''}><span class="L">${l}</span><span>${esc(t)}</span><span class="tag">${tag}</span></button>`}).join('');
+ let after='';
+ if(shown){
+  after+=`<div class="fb ${ok?'ok':'bad'}">${ok?'Correct.':'Incorrect. The answer is ('+it.a+') '+esc(it.o.find(o=>o[0]===it.a)[1])}</div>`;
+  if(it.f)after+=`<div class="ex flag"><h4>⚑ Answer note</h4>${esc(it.f)}</div>`;
+  if(it.x)after+=`<div class="ex"><h4>Explanation${it.xs?' · '+esc(it.xs):''}</h4>${esc(it.x)}</div>`;
+  else after+=`<div class="ex"><h4>Key fact</h4>${esc(stmt(it))}</div>`;
+  if(it.rf)after+=`<div class="ex"><h4>Related fact · ${esc(it.rf[0])}</h4>${esc(it.rf[1])}</div>`;
+  if(it.al)after+=`<div class="ex"><h4>Also appears in</h4>${it.al.map(x=>`<span class="chip" style="margin:2px 4px 2px 0">${esc(x)}</span>`).join('')}</div>`;
+ }
+ const pos=R.mode==='main'?`<div class="jump"><label for="jn">Go to</label><input id="jn" type="number" min="1" max="${n}" value="${R.i+1}"><span>/ ${n}</span></div>`:`<span class="mu">${R.i+1} / ${n}</span>`;
+ $('#app').innerHTML=`<div class="qwrap">${head}${ban}
+ <div class="card">
+  <div class="src"><span class="chip p${it.p}">${PR[it.p]}</span><span class="chip">${esc(it.r)}</span>${it.pe?'<span class="chip">Past exam</span>':''}${it.ex?`<span class="chip">Exam ${esc(it.ex)}</span>`:''}${it.rep>1?`<span class="chip">Repeated ×${it.rep}</span>`:''}${it.f?'<span class="chip" style="color:var(--wa)">⚑ Note</span>':''}
+   <span style="flex:1"></span><button class="star ${S.bm[id]?'on':''}" id="bm" aria-label="Bookmark">${S.bm[id]?'★':'☆'}</button></div>
+  <div class="qt">${esc(it.q)}</div>
+  <div class="opts">${opts}</div>
+  ${shown?after:`<div class="row" style="margin-top:16px"><button class="btn pri" id="sub" ${V.sel?'':'disabled'}>Submit answer</button><span class="mu" style="font-size:14px">You can change your choice until you submit.</span></div>`}
+ </div>
+ <div class="qnav"><button class="btn" id="prev" ${R.i===0?'disabled':''}>← Previous</button>${pos}
+  <div class="row">${shown&&R.mode==='main'&&!V.done?'<button class="btn" id="retry">Try again</button>':''}<button class="btn ${shown?'pri':''}" id="next">${shown?'Next →':'Skip →'}</button></div></div>
+ ${R.mode!=='main'?`<div class="row" style="margin-top:12px"><button class="btn sm" id="quit">Leave this round</button></div>`:''}
+ <div class="kbd">Keys: 1–5 or A–E choose · Enter submit / next · ← → move · B bookmark</div></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(shown)return;V.sel=b.dataset.l;renderQuiz()});
+ document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{F=b.dataset.f;const cur=R.ids[R.i];R.ids=filtered(R.sec);let j=R.ids.indexOf(cur);if(j<0)j=F==='all'?(S.pos[R.sec]||0):0;R.i=j;V={sel:null,done:false};renderQuiz()});
+ const sub=$('#sub');if(sub)sub.onclick=submit;
+ $('#next').onclick=next;$('#prev').onclick=prev;
+ $('#bm').onclick=()=>{if(S.bm[id])delete S.bm[id];else S.bm[id]=1;save();renderQuiz();navHTML(location.hash.slice(1))};
+ if($('#retry'))$('#retry').onclick=()=>{V={sel:null,done:false,retry:true};renderQuiz()};
+ if($('#quit'))$('#quit').onclick=()=>leave();
+ const jn=$('#jn');if(jn)jn.onchange=()=>{const v=Math.max(1,Math.min(n,+jn.value||1));R.i=v-1;if(F==='all')S.pos[R.sec]=R.i;V={sel:null,done:false};save();renderQuiz()};
+}
+function stmt(it){const t=it.o.find(o=>o[0]===it.a)[1];return /\b(except|not|false|incorrect)\b/i.test(it.q)?`The exception / false statement here is: ${t}.`:`${it.q.replace(/[:?]\s*$/,'')} → ${t}.`}
+function submit(){if(!V.sel)return;const id=R.ids[R.i];record(id,V.sel===Q[id].a);V.done=true;renderQuiz();navHTML(location.hash.slice(1))}
+function next(){
+ if(R.mode==='main'){
+  R.i++;if(F==='all')S.pos[R.sec]=R.i;save();V={sel:null,done:false};
+  const every=S.set.cp;
+  if(every&&S.since>=every){const p=pickBack(3);if(p.length){S.since=0;const tf=Math.random()<.5?pickTF(1):[];const ids=p.map(x=>x.id).concat(tf);startRun('cp',ids,'Recall checkpoint',R.hash,p,{ret:{...R}});return}S.since=every-3}
+ }else{R.i++;V={sel:null,done:false}}
+ renderQuiz();scrollTo(0,0)}
+function prev(){if(R.i>0){R.i--;if(R.mode==='main'&&F==='all')S.pos[R.sec]=R.i;V={sel:null,done:false};renderQuiz()}}
+function leave(){if(R.ret){R=R.ret;V={sel:null,done:false};renderQuiz()}else{const h=R.hash;R=null;if(location.hash.slice(1)===h)route();else go(h)}}
+
+function renderTF(id){
+ const t=TF[id],done=V.done,sel=V.sel,ok=done&&((sel==='T')===t.t);
+ $('#app').innerHTML=`<div class="qwrap"><div class="banner cp"><b>${esc(R.title)}</b> · ${R.i+1} of ${R.ids.length} · Quick true or false (Dr. Hala)</div>
+ <div class="card"><div class="src"><span class="chip">Dr. Hala · True/False ${id.slice(2)}</span></div>
+ <div class="qt">${esc(t.s)}</div>
+ <div class="tfb">${['T','F'].map(v=>{let c='';if(done){if((v==='T')===t.t)c='ok';else if(v===sel)c='bad'}return`<button class="opt ${c}" data-v="${v}" ${done?'disabled':''}>${v==='T'?'True':'False'}</button>`}).join('')}</div>
+ ${done?`<div class="fb ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite.'} The statement is ${t.t?'true':'false'}.</div>${t.c?`<div class="ex"><h4>Correction · Dr. Hala</h4>${esc(t.c)}</div>`:''}`:''}
+ </div><div class="qnav"><span></span><button class="btn ${done?'pri':''}" id="next">${done?'Next →':'Skip →'}</button></div></div>`;
+ document.querySelectorAll('.tfb .opt').forEach(b=>b.onclick=()=>{if(done)return;V.sel=b.dataset.v;V.done=true;S.tf[id]=((V.sel==='T')===t.t)?1:0;S.step++;save();renderTF(id)});
+ $('#next').onclick=next}
+
+function endView(){
+ if(R.mode==='main'){const s=SK[R.sec],st=secStats(R.sec),j=SECS.findIndex(x=>x.k===R.sec),nx=SECS[j+1];
+  $('#app').innerHTML=`<div class="qwrap"><div class="card end"><h2>${esc(s.n)} · ${esc(s.name)}: end of list</h2>
+  <p class="mu">${st.d} of ${st.n} answered · ${st.d?pct(st.c,st.d):0}% correct · ${st.w} wrong.</p>
+  <div class="row" style="justify-content:center;margin-top:14px">${st.n-st.d?`<button class="btn" id="un">Answer the ${st.n-st.d} skipped</button>`:''}${st.w?`<button class="btn" id="wr">Retry ${st.w} mistakes</button>`:''}${nx?`<button class="btn pri" id="nx">Go to ${esc(nx.n)} · ${esc(nx.name)}</button>`:'<a class="btn pri" href="#rapid">Start the rapid round</a>'}</div></div></div>`;
+  if($('#un'))$('#un').onclick=()=>{F='unans';R.ids=filtered(R.sec);R.i=0;renderQuiz()};
+  if($('#wr'))$('#wr').onclick=()=>{F='wrong';R.ids=filtered(R.sec);R.i=0;renderQuiz()};
+  if($('#nx'))$('#nx').onclick=()=>{R=null;go(nx.h)};return}
+ if(R.ret){R=R.ret;V={sel:null,done:false};renderQuiz();return}
+ const ids=R.ids,qs=ids.filter(id=>Q[id]),c=qs.filter(id=>S.last[id]===1).length;
+ $('#app').innerHTML=`<div class="qwrap"><div class="card end"><h2>${esc(R.title)}: done</h2><p class="mu">${c} of ${qs.length} correct on your latest attempt.</p>
+ <div class="row" style="justify-content:center;margin-top:14px"><a class="btn" href="#mistakes">Mistakes</a><a class="btn pri" href="#dashboard">Dashboard</a></div></div></div>`;R=null}
+
+// ---------- lists ----------
+function listView(kind){
+ let ids,title,sub;
+ if(kind==='mistakes'){ids=mistakes();title='Mistakes';sub='Questions whose latest answer was wrong. Answer one correctly and it leaves this list.'}
+ if(kind==='bookmarks'){ids=Object.keys(S.bm).filter(id=>Q[id]);title='Bookmarks';sub='Questions you starred.'}
+ if(kind==='unanswered'){ids=SECS.flatMap(s=>L[s.k]).filter(id=>!S.a[id]);title='Unanswered';sub='In journey order: Section 1, Section 2, then Section 3.'}
+ if(kind==='critical'){ids=SECS.flatMap(s=>L[s.k]).filter(id=>Q[id].p==='C');title='Critical review';sub='Every Critical question with its answer, for a final read-through. Critical = asked in a past exam, given by both professors, or repeated across sources.'}
+ const ord=k=>({T:0,H:1,P:2,F:3}[Q[k].s]);
+ if(kind==='mistakes'||kind==='bookmarks')ids.sort((a,b)=>ord(a)-ord(b));
+ const cap=kind==='unanswered'?400:2000;
+ const rows=(list)=>list.slice(0,cap).map((id,k)=>{const it=Q[id],at=it.o.find(o=>o[0]===it.a)[1];const st=S.a[id]?(S.last[id]?'var(--ok)':'var(--bad)'):'var(--ln)';
+  return`<button class="li" data-k="${k}" data-id="${id}"><div><div class="q">${esc(it.q)}</div>${kind==='critical'?`<div class="a">✓ (${it.a}) ${esc(at)}</div>${it.x?`<div class="s">${esc(it.x)}</div>`:''}`:''}<div class="s">${esc(it.r)} · ${PR[it.p]}${it.f?' · ⚑ note':''}</div></div><span class="dot" style="background:${st}"></span></button>`}).join('');
+ $('#app').innerHTML=`<div class="qtop"><div><h1 style="font-size:28px">${title} <span class="mu" style="font-size:18px">${ids.length}</span></h1><p class="mu" style="margin:6px 0 0;max-width:70ch">${sub}</p></div>
+ ${ids.length?`<button class="btn pri" id="run">${kind==='critical'?'Quiz me on all Critical':kind==='unanswered'?'Answer in order':'Practise these'}</button>`:''}</div>
+ ${ids.length>12?`<input class="search" id="q" type="search" placeholder="Search questions" aria-label="Search questions">`:''}
+ <div class="lst" id="lst">${ids.length?rows(ids):'<div class="end mu">Nothing here yet.</div>'}</div>
+ ${ids.length>cap?`<p class="mu">Showing the first ${cap}. Use “${kind==='unanswered'?'Answer in order':'Practise'}” to go through all.</p>`:''}`;
+ const bind=(list)=>document.querySelectorAll('.li').forEach(b=>b.onclick=()=>{startRun('list',list,title,kind,[],{});R.i=list.indexOf(b.dataset.id);renderQuiz()});
+ let cur=ids;bind(cur);
+ if($('#run'))$('#run').onclick=()=>startRun('list',ids,title,kind);
+ const nz=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'');if($('#q'))$('#q').oninput=e=>{const v=nz(e.target.value);cur=v?ids.filter(id=>nz(Q[id].q+' '+Q[id].o.map(o=>o[1]).join(' ')).includes(v)):ids;$('#lst').innerHTML=rows(cur)||'<div class="end mu">No match.</div>';bind(cur)};
+}
+
+// ---------- rapid round ----------
+function rapidQueue(){
+ const all=SECS.flatMap(s=>L[s.k]);const out=[],seen=new Set();
+ const push=id=>{if(!seen.has(id)){seen.add(id);out.push(id)}};
+ const recentOk=id=>S.last[id]===1&&S.step-(S.seen[id]||-999)<20;
+ all.filter(id=>Q[id].p==='C'&&!recentOk(id)).sort((a,b)=>(S.last[a]??2)-(S.last[b]??2)).forEach(push);
+ all.filter(id=>S.last[id]===0).forEach(push);
+ all.filter(id=>Q[id].p==='H'&&!recentOk(id)).forEach(push);
+ all.filter(id=>(Q[id].rep>1||Q[id].g>1)&&!recentOk(id)).forEach(push);
+ // spread exact duplicates apart
+ const res=[],pend=[...out];
+ while(pend.length){let k=pend.findIndex(id=>!(Q[id].sm||[]).some(z=>res.slice(-12).includes(z)));if(k<0||k>40)k=0;res.push(pend.splice(k,1)[0])}
+ return res}
+function rapidView(){
+ const q=rapidQueue(),c=q.filter(id=>Q[id].p==='C').length,w=q.filter(id=>S.last[id]===0).length;
+ $('#app').innerHTML=`<div class="qwrap"><div class="card"><h1 style="font-size:30px">Final rapid round</h1>
+ <p class="mu">Order: 1) Critical questions, starting with ones you got wrong or haven’t met, 2) your other mistakes, 3) High-priority questions, 4) facts repeated across sources. Questions you answered correctly in the last 20 answers are held back.</p>
+ <div class="ring" style="margin:14px 0"><div class="stat"><b>${q.length.toLocaleString()}</b><span>in the queue</span></div><div class="stat"><b>${c}</b><span>Critical</span></div><div class="stat"><b>${w}</b><span>mistakes</span></div><div class="stat"><b>${dueList().length}</b><span>due for recall</span></div></div>
+ <div class="row">${[30,60,100].map(n=>`<button class="btn" data-n="${n}">${n} questions</button>`).join('')}<button class="btn pri" data-n="0">Whole queue</button></div></div></div>`;
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;const ids=n?q.slice(0,n):q;if(!ids.length)return;startRun('rapid',ids,'Rapid round','rapid')})}
+
+// ---------- keys ----------
+addEventListener('keydown',e=>{
+ if(!R||e.target.matches('input,textarea,select'))return;
+ const k=e.key.toLowerCase();const id=R.ids[R.i];
+ if(TF[id]){if(!V.done&&(k==='t'||k==='f'||k==='1'||k==='2')){document.querySelector(`.tfb .opt[data-v="${k==='t'||k==='1'?'T':'F'}"]`)?.click()}else if(k==='enter'&&V.done)next();return}
+ const it=Q[id];if(!it)return;
+ const shown=V.done||(R.mode==='main'&&S.a[id]&&!V.retry);
+ if(!shown){const m='abcde'.indexOf(k)>=0?'abcde'.indexOf(k):'12345'.indexOf(k);if(m>=0&&it.o[m]){V.sel=it.o[m][0];renderQuiz();return}}
+ if(k==='enter'){e.preventDefault();if(!shown&&V.sel)submit();else if(shown)next()}
+ else if(k==='arrowright')next();else if(k==='arrowleft')prev();
+ else if(k==='b')$('#bm')?.click()});
+
+// ---------- boot ----------
+(async()=>{
+ load();
+ let data;
+ try{const r=await fetch('data.json');data=await r.json()}catch(e){$('#ld').textContent='Could not load the questions. Reload the page.';return}
+ for(const it of data.items){Q[it.i]=it;(L[it.s]=L[it.s]||[]).push(it.i)}
+ for(const t of data.tf){TF[t.i]=t;TFL.push(t.i)}
+ route();
+ initSync();
+})();
+}
+</script>
+</body>
+</html>
