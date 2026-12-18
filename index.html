@@ -52,7 +52,7 @@ main{padding:22px 0 60px}
 .g{display:grid;gap:14px}
 .loading{padding:60px 0;text-align:center;color:var(--mu)}
 </style>
-<main><div class="wrap" id="app"><div class="loading" id="ld">Loading 2,424 questions…</div></div></main>
+<main><div class="wrap" id="app"><div class="loading" id="ld">Loading questions…</div></div></main>
 
 <style>
 /* dashboard */
@@ -64,8 +64,9 @@ main{padding:22px 0 60px}
 .stat{background:var(--p2);border-radius:12px;padding:12px 14px}
 .stat b{display:block;font-size:26px;line-height:1.1}
 .stat span{font-size:13px;color:var(--mu)}
-.jr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:900px){.jr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.jr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.jr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.jr{grid-template-columns:minmax(0,1fr)}}
 .sec{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
 .sec .n{font-size:12px;font-weight:600;color:var(--tl)}
@@ -146,7 +147,8 @@ const SECS=[
  {k:'T',h:'tarek',nav:'1 · Dr. Tarek',n:'Section 1',name:'Dr. Tarek',full:'Dr. Tarek — most important pathology questions',note:'Original order, as in his file (261 numbered + 46 extras he took from Dr. Hala’s book).'},
  {k:'H',h:'hala',nav:'2 · Dr. Hala',n:'Section 2',name:'Dr. Hala',full:'Dr. Hala — head of pathology department, question bank',note:'Original order, 129 MCQs with her one-line explanations.'},
  {k:'P',h:'patho',nav:'3 · Patho',n:'Section 3 · Patho',name:'Patho · previous file',full:'Pathology from your previous file — ranked by importance',note:'Past exams and repeated questions first. Not grouped by chapter.'},
- {k:'F',h:'pharma',nav:'3 · Pharma',n:'Section 3 · Pharma',name:'Pharma · previous file',full:'Pharmacology from your previous file — ranked by importance',note:'Past exams and matching first, then Dr. Mousa’s bank by priority.'}];
+ {k:'F',h:'pharma',nav:'3 · Pharma',n:'Section 3 · Pharma',name:'Pharma · previous file',full:'Pharmacology from your previous file — ranked by importance',note:'Past exams and matching first, then Dr. Mousa’s bank by priority.'},
+ {k:'A',h:'abdallah',nav:'4 · Dr. Abdallah',n:'Section 4 · Pharma',name:'Dr. Abdallah Salah',full:'Dr. Abdallah Salah — 11 exam models (pharmacology)',note:'His order, model by model (12 sets, 875 MCQs), with his explanation for every answer. Critical = green-list “know by heart” drugs that also appear in past exams.'}];
 const SK=Object.fromEntries(SECS.map(s=>[s.k,s]));
 const PR={C:'Critical',H:'High',N:'Normal'};
 // schedules in "steps" (answers given)
@@ -154,8 +156,8 @@ const TRACK={C:[25,80,200],H:[60]};
 const WT=[6,15,40];
 let Q={},L={},TF={},TFL=[],S,R=null,V={sel:null,done:false},F='all';
 
-const blank=()=>({v:1,a:{},last:{},sch:{},seen:{},bm:{},pos:{T:0,H:0,P:0,F:0},step:0,since:0,tf:{},ks:{},set:{cp:10},upd:{}});
-function load(){try{const t=localStorage.getItem(KEY);S=t?Object.assign(blank(),JSON.parse(t)):blank()}catch(e){S=blank()}}
+const blank=()=>({v:1,a:{},last:{},sch:{},seen:{},bm:{},pos:{T:0,H:0,P:0,F:0,A:0},step:0,since:0,tf:{},ks:{},set:{cp:10},upd:{}});
+function load(){try{const t=localStorage.getItem(KEY);S=t?Object.assign(blank(),JSON.parse(t)):blank()}catch(e){S=blank()}S.pos=Object.assign({T:0,H:0,P:0,F:0,A:0},S.pos)}
 function save(parts){const now=Date.now();(parts||['misc']).forEach(p=>{S.upd[p]=now;dirty.add(p)});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedSync()}
 
 // ---------- optional cross-device sync ----------
@@ -168,7 +170,7 @@ async function pushSync(){if(!db||writing||!dirty.size)return;writing=true;const
  catch(e){ps.forEach(p=>dirty.add(p));setSync('Saved on this device')}writing=false;if(dirty.size)schedSync()}
 async function initSync(){try{if(!window.claude?.use)return;const u=await window.claude.use('user');const d=await window.claude.use('db');if(!u||!d)return;uid=await u.id();if(!uid)return;db=d;
  let changed=false;
- for(const p of ['a_T','a_H','a_P','a_F','misc']){const sn=await db.doc('data/users/'+uid+'/'+p).get();
+ for(const p of ['a_T','a_H','a_P','a_F','a_A','misc']){const sn=await db.doc('data/users/'+uid+'/'+p).get();
   if(sn.exists){const r=sn.data();if((r.upd||0)>(S.upd[p]||0)){const v=JSON.parse(r.json);if(p==='misc'){const keep=S.a;S=Object.assign(blank(),v,{a:keep});}else Object.assign(S.a,v.a);S.upd[p]=r.upd;changed=true}else if((S.upd[p]||0)>(r.upd||0))dirty.add(p)}
   else if(S.upd[p])dirty.add(p)}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -187,7 +189,7 @@ function record(id,ok){
  const it=Q[id],first=!S.a[id];
  if(first){S.a[id]=[V.sel,ok?1:0,Date.now()];if(R&&R.mode==='main')S.since++}
  S.step++;S.seen[id]=S.step;S.last[id]=ok?1:0;
- const s=S.sch[id],tr=TRACK[it.p]&&(it.p==='C'||it.pe||it.rep>1||it.g>1)?TRACK[it.p]:[];
+ const s=S.sch[id],tr=TRACK[it.p]&&(it.p==='C'||it.pe||it.rep>1||it.g>1||it.s==='A')?TRACK[it.p]:[];
  if(!ok)S.sch[id]={d:S.step+WT[0],k:0,w:1};
  else if(!s){if(tr.length)S.sch[id]={d:S.step+tr[0],k:0,w:0}}
  else if(s.w){const k=s.k+1;if(k<WT.length)S.sch[id]={d:S.step+WT[k],k,w:1};else if(tr.length>1)S.sch[id]={d:S.step+tr[1],k:1,w:0};else delete S.sch[id]}
@@ -238,7 +240,7 @@ function dash(){
  $('#app').innerHTML=`
  <section class="hero">
   <div class="card"><h1>Full-mark MCQ day</h1>
-  <p>PAT-310 · 120 MCQs (60 pathology + 60 pharmacology). Work through Dr. Tarek, then Dr. Hala, then your previous file by priority. Earlier Critical facts and your mistakes come back to you in short recall checkpoints along the way.</p>
+  <p>PAT-310 · 120 MCQs (60 pathology + 60 pharmacology). Work through Dr. Tarek, then Dr. Hala, then your previous file by priority, then Dr. Abdallah Salah’s exam models. Earlier Critical facts and your mistakes come back to you in short recall checkpoints along the way.</p>
   <div class="row"><button class="btn pri" id="cont">${t.d?'Continue · '+esc(ls.name):'Start Section 1 · Dr. Tarek'}</button>
   ${du?`<button class="btn" id="due">Review ${du} due now</button>`:''}</div></div>
   <div class="ring">
@@ -264,6 +266,7 @@ function dash(){
   <li><div><b>Section 1 · Dr. Tarek (307).</b> <span class="mu">Read every explanation and every ⚑ note; 11 keys in his file are disputed and marked.</span></div></li>
   <li><div><b>Knowledge check, then Section 2 · Dr. Hala (129).</b> <span class="mu">A short check of Section 1 Critical facts and Dr. Hala’s true/false statements opens the section.</span></div></li>
   <li><div><b>Section 3 · Pathology, then Pharmacology.</b> <span class="mu">Ranked by importance: past-exam questions and those repeated across sources come first. Go as deep as your time allows; the top Critical and High block is the priority.</span></div></li>
+  <li><div><b>Section 4 · Dr. Abdallah Salah’s 11 exam models (875).</b> <span class="mu">Pharmacology in exam format, each answer with his explanation. Critical ones first if time is short: use the “Critical only” filter.</span></div></li>
   <li><div><b>Mistakes.</b> <span class="mu">Retry until the list is empty. A question leaves the list once you answer it correctly.</span></div></li>
   <li><div><b>Rapid round, then Critical review.</b> <span class="mu">The last pass covers Critical questions, mistakes, High-priority questions and facts repeated across sources.</span></div></li>
  </ol><p class="mu" style="margin:14px 0 0;font-size:14px">No timers: you set the pace. Recall checkpoints appear every ${S.set.cp||'—'} new answers when earlier questions are due. Keys: 1–5 or A–E to choose, Enter to submit or go next, ← → to move, B to bookmark.</p></div>
@@ -281,8 +284,8 @@ function dash(){
  $('#cpf').onchange=e=>{S.set.cp=+e.target.value;save()};
  $('#exp').onclick=async()=>{const code=JSON.stringify(S);try{await navigator.clipboard.writeText(code);$('#msg').textContent='Progress code copied.'}catch(e){$('#io').hidden=false;$('#iot').value=code;$('#msg').textContent='Copy the code below.'}};
  $('#imp').onclick=()=>{$('#io').hidden=false;$('#iot').value=''};
- $('#iogo').onclick=()=>{try{const v=JSON.parse($('#iot').value);if(!v||!v.a)throw 0;S=Object.assign(blank(),v);save(['misc','a_T','a_H','a_P','a_F']);$('#msg').textContent='Progress loaded.';dash()}catch(e){$('#msg').textContent='That code could not be read.'}};
- let arm=0;$('#rst').onclick=()=>{if(!arm){arm=1;$('#rst').textContent='Tap again to erase everything';return}S=blank();save(['misc','a_T','a_H','a_P','a_F']);dash()};
+ $('#iogo').onclick=()=>{try{const v=JSON.parse($('#iot').value);if(!v||!v.a)throw 0;S=Object.assign(blank(),v);save(['misc','a_T','a_H','a_P','a_F','a_A']);$('#msg').textContent='Progress loaded.';dash()}catch(e){$('#msg').textContent='That code could not be read.'}};
+ let arm=0;$('#rst').onclick=()=>{if(!arm){arm=1;$('#rst').textContent='Tap again to erase everything';return}S=blank();save(['misc','a_T','a_H','a_P','a_F','a_A']);dash()};
 }
 
 // ---------- runner ----------
@@ -322,7 +325,7 @@ function renderQuiz(){
  if(R.mode==='main'){const s=SK[R.sec],st=secStats(R.sec);
   head=`<div class="qtop"><h2>${esc(s.n)} · ${esc(s.name)}</h2><span class="mu" style="font-size:14px">${st.d}/${st.n} done · ${st.d?pct(st.c,st.d):0}% correct</span></div><p class="mu" style="margin:0 0 10px;font-size:14px">${esc(s.full)}. ${esc(s.note)}</p>
   <div class="bar" style="margin-bottom:12px"><i style="width:${pct(st.c,st.n)}%;background:var(--ok)"></i><i style="width:${pct(st.w,st.n)}%;background:var(--bad)"></i></div>
-  <div class="filters">${[['all','All'],['unans','Unanswered'],['crit','Critical only'],['wrong','My mistakes']].map(([f,t])=>`<button data-f="${f}" class="${F===f?'on':''}">${t}</button>`).join('')}</div>`}
+  ${R.sec==='A'&&F==='all'?`<div class="row" style="margin-bottom:10px"><label for="mdl" class="mu" style="font-size:14px">Jump to</label><select id="mdl" class="btn sm">${[...new Set(L.A.map(x=>Q[x].c))].map(m=>`<option ${Q[R.ids[Math.min(R.i,R.ids.length-1)]].c===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>`:''}<div class="filters">${[['all','All'],['unans','Unanswered'],['crit','Critical only'],['wrong','My mistakes']].map(([f,t])=>`<button data-f="${f}" class="${F===f?'on':''}">${t}</button>`).join('')}</div>`}
  else{ban=`<div class="banner ${R.mode==='cp'||R.mode==='check'?'cp':''}"><b>${esc(R.title)}</b> · ${R.i+1} of ${n}${R.meta[R.i]?.swap?' · <b>Same concept, different question</b>':''}${R.mode==='cp'?' · bringing back earlier questions that are due':''}</div>`}
  const opts=it.o.map(([l,t],k)=>{let c='',tag='';if(shown){if(l===it.a){c='ok';tag='✓ Correct'}else if(l===sel){c='bad';tag='✗ Your answer'}}else if(l===V.sel)c='sel';
   return`<button class="opt ${c}" data-l="${l}" ${shown?'disabled':''}><span class="L">${l}</span><span>${esc(t)}</span><span class="tag">${tag}</span></button>`}).join('');
@@ -355,7 +358,7 @@ function renderQuiz(){
  $('#bm').onclick=()=>{if(S.bm[id])delete S.bm[id];else S.bm[id]=1;save();renderQuiz();navHTML(location.hash.slice(1))};
  if($('#retry'))$('#retry').onclick=()=>{V={sel:null,done:false,retry:true};renderQuiz()};
  if($('#quit'))$('#quit').onclick=()=>leave();
- const jn=$('#jn');if(jn)jn.onchange=()=>{const v=Math.max(1,Math.min(n,+jn.value||1));R.i=v-1;if(F==='all')S.pos[R.sec]=R.i;V={sel:null,done:false};save();renderQuiz()};
+ const md=$('#mdl');if(md)md.onchange=()=>{R.i=R.ids.findIndex(x=>Q[x].c===md.value);S.pos.A=R.i;V={sel:null,done:false};save();renderQuiz()};const jn=$('#jn');if(jn)jn.onchange=()=>{const v=Math.max(1,Math.min(n,+jn.value||1));R.i=v-1;if(F==='all')S.pos[R.sec]=R.i;V={sel:null,done:false};save();renderQuiz()};
 }
 function stmt(it){const t=it.o.find(o=>o[0]===it.a)[1];return /\b(except|not|false|incorrect)\b/i.test(it.q)?`The exception / false statement here is: ${t}.`:`${it.q.replace(/[:?]\s*$/,'')} → ${t}.`}
 function submit(){if(!V.sel)return;const id=R.ids[R.i];record(id,V.sel===Q[id].a);V.done=true;renderQuiz();navHTML(location.hash.slice(1))}
@@ -398,9 +401,9 @@ function listView(kind){
  let ids,title,sub;
  if(kind==='mistakes'){ids=mistakes();title='Mistakes';sub='Questions whose latest answer was wrong. Answer one correctly and it leaves this list.'}
  if(kind==='bookmarks'){ids=Object.keys(S.bm).filter(id=>Q[id]);title='Bookmarks';sub='Questions you starred.'}
- if(kind==='unanswered'){ids=SECS.flatMap(s=>L[s.k]).filter(id=>!S.a[id]);title='Unanswered';sub='In journey order: Section 1, Section 2, then Section 3.'}
+ if(kind==='unanswered'){ids=SECS.flatMap(s=>L[s.k]).filter(id=>!S.a[id]);title='Unanswered';sub='In journey order: Section 1, Section 2, Section 3, then Section 4.'}
  if(kind==='critical'){ids=SECS.flatMap(s=>L[s.k]).filter(id=>Q[id].p==='C');title='Critical review';sub='Every Critical question with its answer, for a final read-through. Critical = asked in a past exam, given by both professors, or repeated across sources.'}
- const ord=k=>({T:0,H:1,P:2,F:3}[Q[k].s]);
+ const ord=k=>({T:0,H:1,P:2,F:3,A:4}[Q[k].s]);
  if(kind==='mistakes'||kind==='bookmarks')ids.sort((a,b)=>ord(a)-ord(b));
  const cap=kind==='unanswered'?400:2000;
  const rows=(list)=>list.slice(0,cap).map((id,k)=>{const it=Q[id],at=it.o.find(o=>o[0]===it.a)[1];const st=S.a[id]?(S.last[id]?'var(--ok)':'var(--bad)'):'var(--ln)';
