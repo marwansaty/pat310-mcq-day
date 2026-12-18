@@ -456,8 +456,9 @@ addEventListener('keydown',e=>{
 (async()=>{
  load();
  let data;
- try{const r=await fetch('data.json');data=await r.json()}catch(e){$('#ld').textContent='Could not load the questions. Reload the page.';return}
+ try{const r=await fetch('data.json?v=3',{cache:'no-cache'});data=await r.json()}catch(e){$('#ld').textContent='Could not load the questions. Reload the page.';return}
  for(const it of data.items){Q[it.i]=it;(L[it.s]=L[it.s]||[]).push(it.i)}
+ for(const s of SECS)L[s.k]=L[s.k]||[];
  for(const t of data.tf){TF[t.i]=t;TFL.push(t.i)}
  route();
  initSync();
